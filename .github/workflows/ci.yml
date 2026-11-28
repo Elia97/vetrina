@@ -24,7 +24,7 @@ jobs:
       pull-requests: read
       statuses: read
     steps:
-      - uses: Elia97/officina/actions/ci@v0.21.0
+      - uses: Elia97/officina/actions/ci@v0.21.1
         with:
           e2e: 'true'
 
@@ -33,4 +33,4 @@ jobs:
     if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: Elia97/officina/actions/review@v0.21.0
+      - uses: Elia97/officina/actions/review@v0.21.1
