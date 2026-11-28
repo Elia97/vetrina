@@ -30,6 +30,7 @@ export interface IubendaCsConfiguration {
   lang: string
   consentOnContinuedBrowsing: boolean
   perPurposeConsent: boolean
+  localConsentDomainExact: boolean
   floatingPreferencesButtonDisplay: boolean
   cookiePolicyUrl?: string
   privacyPolicyUrl?: string
@@ -66,6 +67,9 @@ export function buildCsConfiguration(opts: {
     lang: opts.lang,
     consentOnContinuedBrowsing: false,
     perPurposeConsent: true,
+    // Di default iubenda scrive il cookie sul dominio padre, che su *.vercel.app è un suffisso
+    // pubblico: il browser lo scarta e la scelta non resta salvata.
+    localConsentDomainExact: true,
     floatingPreferencesButtonDisplay: false,
     // Senza questi due URL la CMP apre le policy in un iframe verso www.iubenda.com, che
     // `frame-src` non permette: il pannello resta vuoto e solo la console lo dice.
