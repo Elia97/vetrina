@@ -38,6 +38,14 @@ head).
   esente, perché è il default di una singola istanza e non un tempo del sistema. Un progetto che
   aggiunge altri gradini li nomina sugli stessi due assi; dichiararli in `@theme` invece che in
   `:root` genera anche la utility `ease-*` corrispondente, cosa che `:root` non fa.
+- **Margine e larghezza del container sono token.** `tokens.css` porta `--container-gutter`, il
+  margine laterale, e `--container-max-width`, la larghezza massima, e li ridefinisce per breakpoint
+  con `@variant sm` … `@variant 2xl`. La utility `container` di `globals.css`, che
+  `Container` applica, li legge e sostituisce l'aggancio ai breakpoint del `container` di Tailwind.
+  I valori della base sono quelli di Tailwind: margine di 1rem, poi 1.5rem da `sm`, e larghezza
+  massima pari al breakpoint raggiunto. Un progetto che allinea il contenuto al proprio header
+  cambia quei valori in `tokens.css`, per esempio un margine di 20, 32, 48 e 80px con una sola
+  larghezza massima da `sm` in su. `src/styles/container.test.ts` verifica token e utility.
 - **La tipografia di controlli, etichette e badge è un token come i colori.** `tokens.css` porta tre
   ruoli, `--control-*` per `Button`, `--label-*` per `Label` di `field/` e `--badge-*` per `Badge`,
   ciascuno con `font-family`, `font-weight`, `text-transform` e `letter-spacing`
