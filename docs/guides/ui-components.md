@@ -534,7 +534,9 @@ tailwind-merge): la forma dell'API di shadcn senza il runtime React o Radix.
 - `Breadcrumb` (`ui/breadcrumb/`) rende un percorso di voci `{ name, url }`, le stesse che
   `buildBreadcrumbList()` trasforma in JSON-LD: la pagina costruisce l'elenco una volta e lo passa a
   entrambi. È una `<nav>` con l'etichetta del dizionario e un `<ol>`; ogni voce è un link, l'ultima
-  porta `aria-current="page"`, e i separatori sono icone `aria-hidden`. Con `prefetch={false}` ogni
+  porta `aria-current="page"`, e i separatori restano fuori dall'albero di accessibilità: una
+  freccia `aria-hidden`, o con `separator="slash"` una barra disegnata in CSS con il testo
+  alternativo vuoto (`content: '/' / ''`). Con `prefetch={false}` ogni
   link porta `data-astro-prefetch="false"`, che Astro legge solo sul link e non su un antenato: serve
   a una parte del sito che tiene fuori dal prefetch le sue pagine rese a richiesta.
 - `Select` è la primitiva di riferimento per il miglioramento progressivo: il `<select>` nativo si
