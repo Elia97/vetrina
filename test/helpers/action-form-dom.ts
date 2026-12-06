@@ -29,7 +29,7 @@ export function buildForm(): HTMLFormElement {
   return form
 }
 
-export type SubmitSpy = (payload: unknown) => Promise<{ error?: unknown }>
+type SubmitSpy = (payload: unknown) => Promise<{ error?: unknown }>
 
 export async function submitWith(result: { error?: unknown }, spy?: SubmitSpy): Promise<HTMLFormElement> {
   const form = buildForm()

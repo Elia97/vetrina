@@ -21,6 +21,9 @@
     { "file": "src/components/ui/section.astro", "exports": ["sectionVariants"] },
     { "file": "src/components/ui/heading.astro", "exports": ["headingVariants"] },
     { "file": "src/components/ui/card/card.astro", "exports": ["cardVariants"] },
+    { "file": "src/components/ui/alert/alert.astro", "exports": ["alertVariants"] },
+    { "file": "src/components/ui/badge.astro", "exports": ["badgeVariants"] },
+    { "file": "src/components/ui/field/field.astro", "exports": ["fieldVariants"] },
     { "file": "src/lib/motion/media-queries.ts", "exports": ["isDesktopViewport", "hasFinePointer"] },
     // Consumati attraverso gli alias di vitest.config.ts, che fallow non traccia.
     {

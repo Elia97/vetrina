@@ -30,7 +30,7 @@ export const CONTACT_INPUT: ContactRequest = {
 
 export const CLIENT = { clientAddress: '203.0.113.10' }
 
-export interface Env {
+interface Env {
   prod?: boolean
   botidEnforce?: boolean
 }
@@ -89,7 +89,7 @@ export function restoreActionEnv() {
   vi.resetModules()
 }
 
-export interface ThrownActionError extends Error {
+interface ThrownActionError extends Error {
   type: string
   code: string
 }
