@@ -2,7 +2,7 @@ import { HONEYPOT_FIELD } from '@/lib/forms/honeypot'
 
 // Riempie gli slot `[data-field-error]` renderizzati da ui/field/error.astro.
 
-export type FieldErrorResult = {
+type FieldErrorResult = {
   matched: boolean
   unmatched: string[]
 }

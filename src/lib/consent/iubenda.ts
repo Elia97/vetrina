@@ -1,11 +1,11 @@
 import { type ConsentGate, type ConsentPreference, consentGate } from '@/lib/consent/gate'
 
-export interface IubendaCsCallback {
+interface IubendaCsCallback {
   onPreferenceExpressed: (pref: ConsentPreference) => void
   onConsentRead: (pref: ConsentPreference) => void
 }
 
-export interface IubendaCsBanner {
+interface IubendaCsBanner {
   acceptButtonDisplay: boolean
   rejectButtonDisplay: boolean
   customizeButtonDisplay: boolean
@@ -24,7 +24,7 @@ export interface IubendaCsBanner {
     | 'bottom'
 }
 
-export interface IubendaCsConfiguration {
+interface IubendaCsConfiguration {
   siteId: number
   cookiePolicyId: number
   lang: string
