@@ -494,7 +494,9 @@ per Production e anche per Preview, e `STAGING_EMAIL_RECIPIENTS` con gli indiriz
 collauda. Finché l'host di `SITE_URL` è `*.vercel.app` (`isStagingSite()` in `src/lib/site-url.ts`)
 il sito è **in prova**: `src/lib/vendor/brevo.ts` manda le mail solo ai destinatari dell'elenco e
 scarta gli altri con un log `[brevo]` e un esito `skipped`, quindi il form riesce anche per chi
-collauda fuori elenco; e non scrive niente nella lista dei contatti di Brevo. Canonical, sitemap,
+collauda fuori elenco; e non scrive niente nella lista dei contatti di Brevo. Un invio che deve
+arrivare a chiunque già in prova lo chiede chiamata per chiamata (`forms-email.md` § Il contratto col
+fornitore email). Canonical, sitemap,
 `robots.txt`, OG e JSON-LD puntano all'indirizzo di Vercel, e il `noindex` della regola di
 `vercel.json` su `*.vercel.app` copre anche la produzione.
 
