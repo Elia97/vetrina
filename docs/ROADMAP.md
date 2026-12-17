@@ -110,16 +110,20 @@ Checklist:
 
 dipende da: 1.1
 
-Aspetta anche le voci 1.3, 1.4 e 1.5 nella repo del pacchetto, e la release di officina in cui
-`gen:section` e `gen:collection` scrivono le etichette in `.meta()` e registrano nel pannello ciò
-che generano.
+Aspetta anche le voci 1.3, 1.4, 1.5 e 1.7 nella repo del pacchetto (Elia97/pannello#6–#9), la 1.7
+con le voci delle collection, e la release di officina in cui `gen:section` e `gen:collection`
+scrivono le etichette in `.meta()` e registrano nel pannello ciò che generano.
 
 Il template dipende dal pacchetto, e porta dal suo lato ciò che il pacchetto non può cambiare: lo
-schema delle variabili, la CSP, la sitemap, le etichette degli schemi che ha già.
+schema delle variabili, la CSP, la sitemap, le etichette degli schemi che ha già. Gli schemi usano lo
+schema dell'immagine esportato dal pacchetto (Elia97/pannello#7), con l'indirizzo Cloudinary e il
+testo alternativo dove serve, al posto di `image()` di Astro, che accetta solo file locali e che il
+generatore dei campi non riconosce.
 
 Checklist:
 - [ ] Il pacchetto nel template, con le variabili d'ambiente nello schema di `astro:env`
 - [ ] Le etichette in `.meta()` su tutti gli schemi seed, che oggi non ne hanno
+- [ ] Gli schemi seed con lo schema dell'immagine del pacchetto al posto di `image()`, con il testo alternativo dove serve
 - [ ] La CSP del sito che ammette Cloudinary
 - [ ] Il pannello fuori dalla sitemap
 - [ ] officina alla release con i generatori del pannello, provati su una sezione e una collection nuove
