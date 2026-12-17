@@ -1,0 +1,97 @@
+---
+import type { Field } from '@/lib/panel/fields'
+
+interface Props {
+  field: Field
+  name: string
+  value: unknown
+  insideOptional?: boolean
+}
+
+const { field, name, value, insideOptional = false } = Astro.props
+const htmlRequired = field.required && !insideOptional
+const id = name.replaceAll('.', '-')
+const text = typeof value === 'string' ? value : ''
+const items = Array.isArray(value) ? value : []
+const record = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
+const hintId = field.hint ? `${id}-hint` : undefined
+const required = field.required ? '' : ' (facoltativo)'
+---
+
+{field.kind === 'fixed' && <input type="hidden" name={name} value={field.value} />}
+
+{(field.kind === 'text' || field.kind === 'image') && (
+  <div class="flex flex-col gap-1">
+    <label for={id} class="font-medium">{field.label}{required}</label>
+    <input
+      id={id}
+      name={name}
+      type="text"
+      value={text}
+      required={htmlRequired}
+      minlength={field.minLength}
+      maxlength={field.maxLength}
+      aria-describedby={hintId}
+      class="rounded border border-neutral-500 p-2"
+    />
+    {field.kind === 'image' && <p class="text-sm text-neutral-600">Il caricamento su Cloudinary è fuori dalla sonda: qui si scrive il percorso.</p>}
+    {field.hint && <p id={hintId} class="text-sm text-neutral-600">{field.hint}</p>}
+  </div>
+)}
+
+{field.kind === 'textarea' && (
+  <div class="flex flex-col gap-1">
+    <label for={id} class="font-medium">{field.label}{required}</label>
+    <textarea id={id} name={name} rows="4" required={htmlRequired} class="rounded border border-neutral-500 p-2">{text}</textarea>
+  </div>
+)}
+
+{field.kind === 'choice' && (
+  <fieldset class="flex flex-col gap-1">
+    <legend class="font-medium">{field.label}{required}</legend>
+    {!field.required && (
+      <label><input type="radio" name={name} value="" checked={text === ''} /> Nessuno</label>
+    )}
+    {field.options.map((option) => (
+      <label><input type="radio" name={name} value={option} checked={text === option} /> {option}</label>
+    ))}
+  </fieldset>
+)}
+
+{field.kind === 'group' && (
+  <fieldset class="flex flex-col gap-3 rounded border border-neutral-300 p-3">
+    <legend class="font-medium">{field.label}{required}</legend>
+    {field.fields.map((child) => <Astro.self field={child} name={`${name}.${child.key}`} value={record[child.key]} insideOptional={insideOptional || !field.required} />)}
+  </fieldset>
+)}
+
+{field.kind === 'list' && (
+  <fieldset class="flex flex-col gap-3 rounded border border-neutral-300 p-3" data-list={name} data-max={field.max}>
+    <legend class="font-medium">{field.label}{field.max ? ` (al massimo ${field.max})` : ''}</legend>
+    <ol class="flex flex-col gap-3" data-items>
+      {items.map((item, index) => (
+        <li class="flex flex-col gap-2 rounded bg-neutral-100 p-3" data-item>
+          {field.item.map((child) => (
+            <Astro.self field={child} name={`${name}.${index}.${child.key}`} value={(item as Record<string, unknown>)[child.key]} />
+          ))}
+          <div class="flex gap-2">
+            <button type="button" data-move="-1" class="rounded border px-2">Sposta su</button>
+            <button type="button" data-move="1" class="rounded border px-2">Sposta giù</button>
+            <button type="button" data-remove class="rounded border px-2">Togli</button>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <template data-template>
+      <li class="flex flex-col gap-2 rounded bg-neutral-100 p-3" data-item>
+        {field.item.map((child) => <Astro.self field={child} name={`${name}.__i__.${child.key}`} value={undefined} />)}
+        <div class="flex gap-2">
+          <button type="button" data-move="-1" class="rounded border px-2">Sposta su</button>
+          <button type="button" data-move="1" class="rounded border px-2">Sposta giù</button>
+          <button type="button" data-remove class="rounded border px-2">Togli</button>
+        </div>
+      </li>
+    </template>
+    <button type="button" data-add class="self-start rounded border px-3 py-1">Aggiungi</button>
+  </fieldset>
+)}

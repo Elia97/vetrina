@@ -1,0 +1,71 @@
+---
+import { actions } from 'astro:actions'
+import { parse } from 'yaml'
+
+import PanelField from '@/components/panel/panel-field.astro'
+
+import { describeObject } from '@/lib/panel/fields'
+import { panelSection } from '@/lib/panel/sections'
+import { resolveStore } from '@/lib/panel/store'
+
+export const prerender = false
+
+const store = resolveStore(Astro.request.headers)
+if (!store) return new Response('Il pannello non è attivo qui.', { status: 403 })
+
+const section = panelSection('hero')
+const fields = describeObject(section.schema)
+const saved = Astro.getActionResult(actions.panel.save)
+const published = Astro.getActionResult(actions.panel.publish)
+// Post/Redirect/Get: scrivere sotto src/content fa ricaricare la pagina al dev server, e il
+// browser ripeterebbe il POST con lo SHA ormai superato.
+if (saved?.data) return Astro.redirect(`/pannello?esito=${saved.data.changed ? 'salvato' : 'identico'}`, 303)
+if (published?.data) return Astro.redirect(`/pannello?pr=${published.data.number}`, 303)
+
+const OUTCOMES: Record<string, string> = {
+  salvato: 'Salvato.',
+  identico: 'Niente da salvare: il contenuto è identico.',
+}
+const current = await store.read(section.file)
+const values = parse(current.text) as Record<string, unknown>
+const failure = saved?.error ?? published?.error
+const pr = Astro.url.searchParams.get('pr')
+const outcome =
+  failure?.message ??
+  OUTCOMES[Astro.url.searchParams.get('esito') ?? ''] ??
+  (pr ? `Pubblicazione avviata: PR #${pr}, unione automatica attiva.` : '')
+---
+
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Pannello · {section.title}</title>
+  </head>
+  <body class="mx-auto max-w-2xl p-6 font-sans">
+    <h1 class="mb-1 text-2xl font-semibold">{section.title}</h1>
+    <p class="mb-6 text-sm text-neutral-600">
+      {store.mode === 'local' ? 'Sviluppo locale: si scrive sui file.' : 'Si salva sul ramo dei contenuti.'}
+    </p>
+    <p role="status" data-panel-status class={failure ? 'mb-4 font-medium text-red-800' : 'mb-4 font-medium text-green-800'}>
+      {outcome}
+    </p>
+    <form method="POST" action={actions.panel.save} class="flex flex-col gap-4" aria-labelledby="form-title">
+      <h2 id="form-title" class="sr-only">Modifica della sezione</h2>
+      <input type="hidden" name="section" value="hero" />
+      <input type="hidden" name="sha" value={current.sha} />
+      {fields.map((field) => <PanelField field={field} name={`content.${field.key}`} value={values[field.key]} />)}
+      <button type="submit" class="self-start rounded bg-neutral-900 px-4 py-2 text-white">Salva le modifiche</button>
+    </form>
+    {store.publish && (
+      <form method="POST" action={actions.panel.publish} class="mt-6">
+        <button type="submit" class="rounded border border-neutral-900 px-4 py-2">Pubblica</button>
+      </form>
+    )}
+    <script>
+      import '@/components/panel/panel-lists'
+    </script>
+  </body>
+</html>
