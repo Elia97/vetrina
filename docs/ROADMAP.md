@@ -29,38 +29,137 @@
 
 | # | Milestone | Fase | gg | Status |
 |---|---|:-:|:-:|---|
-| 1 | \<nome> | 1 | \<n> | 🔲 planned |
-| | **TOTALE** | | **\<n>** | |
+| 1 | Il pannello dei contenuti | 1 | 8 | 🔲 planned |
+| | **TOTALE** | | **8** | |
 
 <!-- Legenda: 🔲 planned (non ancora seminata) · 🟡 seeded (issue aperte su GitHub) · 🟢 done (Milestone GitHub chiusa) -->
 
 ## Dipendenze
 
-<!-- Quale milestone non può partire prima di quale, e perché: è ciò che rende difendibile l'ordine
-delle fasi quando il cliente chiede di anticipare qualcosa. -->
-
 ```text
-1 (<nome>)
- └→ …
+1 (Il pannello dei contenuti)
+ └→ nessuna milestone dopo: chiusa questa, la roadmap torna impalcatura per i progetti
 ```
 
-## Milestone 1 — \<nome>
+## Milestone 1 — Il pannello dei contenuti
 
-**Fonte:** \<template `<nome-template>` | bespoke>
+**Fonte:** bespoke, dalla sonda di #289
 **GitHub Milestone:** non ancora seminata
-**Fase 1** · **\<n> gg**
+**Fase 1** · **8 gg**
 
-<!-- Da una a tre frasi: che cosa esiste alla fine della milestone che prima non c'era. Uno stato
-del mondo, non un elenco di attività. -->
+Il template ha un pannello dei contenuti suo: chi scrive entra con un link via email, modifica testi,
+immagini, liste e voci delle collection in moduli generati dagli schemi Zod, salva su un ramo
+`content/` con la GitHub App del sito e pubblica con una PR che si unisce da sola a CI verde. Il
+codice sta in un pacchetto npm con la sua repo interna, e ogni sito nato dal template lo ha da subito.
+
+### L'esito della sonda
+
+La sonda, sul ramo `sonda/289-pannello-contenuti` che non entra in `main`, ha provato le due parti
+più rischiose su una repo di prova con una GitHub App installata sulla sola repo. Si procede con il
+pannello e non si torna a Keystatic: entrambe reggono, e i difetti trovati si correggono nel
+pacchetto.
+
+- **Il modulo dallo schema.** I campi nascono dallo schema Zod 4 della hero e da `common.ts`: testo,
+  area di testo, scelta, immagine, CTA e liste di oggetti con aggiungi, togli e riordina, con le
+  etichette da `.meta()`. L'Action valida con lo stesso schema, e un collegamento `javascript:` si
+  ferma lì.
+- **Il YAML.** Con l'API Document di `yaml` un file salvato senza modifiche resta identico byte per
+  byte. Il solo `toString()` della libreria non basta: normalizza gli spazi prima di un commento in
+  coda alla riga, quindi un valore cambiato si sostituisce nel testo originale al suo intervallo, e
+  un elemento di lista uguale a uno esistente ne riusa il nodo, altrimenti quello spostato prende le
+  virgolette del vicino.
+- **Il salvataggio con la GitHub App.** Il commit su `content/pannello` lo firma GitHub, con autore
+  il bot dell'App; un salvataggio sullo SHA superato torna 409 e il pannello lo rifiuta. Lo stesso
+  SHA, quello del blob di git, protegge anche la scrittura locale.
+- **Pubblica.** La PR aperta dall'App fa partire `ci` sull'evento `pull_request`, e l'unione
+  automatica in squash la unisce a CI verde, 62 secondi dopo Pubblica con una CI di 49; il ramo si
+  cancella all'unione. L'unione automatica si
+  fida solo delle regole del ramo: con il ruleset sospeso la PR si è unita subito, senza CI.
+- **In locale** il pannello scrive sui file solo da loopback, con il criterio del `loopback-guard`
+  dei siti con Keystatic: un host esterno o un `X-Forwarded-For` hanno 403, anche sull'Action.
+
+I tempi, misurati sull'orologio della sessione con l'agente: il modulo e la validazione 5 minuti, il
+YAML 2, il salvataggio locale e il loopback 4, il collaudo locale 2, la repo di prova e l'App 6, il
+salvataggio remoto, il 409 e Pubblica 7. Misurano la sonda, non la versione da consegnare: la stima
+qui sotto è a giudizio, come vuole la regola delle funzionalità con logica. Il salvataggio remoto
+dura 4,5 s il primo e 1–2,5 s la lettura della pagina.
 
 | Sotto-task | Issue |
 |---|---|
-| \<titolo del sotto-task, in forma Conventional Commit> | — |
+| feat(panel): il pacchetto del pannello, con la sua repo interna | — |
+| feat(panel): l'accesso con il link via email | — |
+| feat(panel): i moduli di tutte le sezioni e delle collection | — |
+| feat(panel): le immagini su Cloudinary con l'upload firmato | — |
+| feat(panel): Salva sul ramo content/ e Pubblica con l'unione automatica | — |
+| feat(panel): il pannello nel template, con i generatori | — |
 
-### 1.1 \<titolo del sotto-task, in forma Conventional Commit>
+### 1.1 feat(panel): il pacchetto del pannello, con la sua repo interna
 
-<!-- Da una a tre frasi di ambito, che diventano la prosa della issue. Sotto il titolo possono stare
-le righe `dipende da: 1.<k>` e `✅ già fatto in #<PR>`. -->
+Il codice della sonda diventa un pacchetto npm in una repo interna nuova, con le sue release:
+generatore dei campi, riscrittura del YAML, archivio locale e GitHub, pagina e Action.
 
 Checklist:
-- [ ] \<voce verificabile>
+- [ ] La repo interna con CI, release e il pacchetto pubblicato
+- [ ] Il confine degli errori per un'Action che riceve un `FormData`, come `defineSafeAction` per il JSON
+- [ ] I test della sonda portati nel pacchetto, con il YAML identico byte per byte
+
+### 1.2 feat(panel): l'accesso con il link via email
+
+dipende da: 1.1
+
+Chi scrive mette la sua email e riceve da Brevo un link valido pochi minuti; gli indirizzi ammessi
+stanno in una variabile d'ambiente del sito, senza database né password.
+
+Checklist:
+- [ ] Il link firmato, a scadenza breve e a uso singolo, e la sessione in un cookie firmato
+- [ ] Pagina e Action del pannello rispondono solo a una sessione valida, in locale anche da loopback
+- [ ] Il pannello è fuori dalla sitemap e porta `noindex`
+
+### 1.3 feat(panel): i moduli di tutte le sezioni e delle collection
+
+dipende da: 1.1
+
+Ogni sezione è un singleton raggruppato per pagina, e in un sito con più lingue uno per sezione e per
+lingua; le voci delle collection si aggiungono con l'indirizzo fissato alla creazione.
+
+Checklist:
+- [ ] Il registro delle sezioni ricavato dagli schemi, senza elenchi a mano
+- [ ] Gli errori dello schema in italiano, sul campo che li ha, e il modulo che tiene quanto scritto
+- [ ] Le voci delle collection: creare, modificare, togliere, con l'indirizzo che non cambia dopo
+
+### 1.4 feat(panel): le immagini su Cloudinary con l'upload firmato
+
+dipende da: 1.1, 1.2
+
+Un campo immagine carica la foto sull'account Cloudinary del committente, con la firma da una rotta
+del sito per chi ha fatto l'accesso; il sito le serve da Cloudinary.
+
+Checklist:
+- [ ] La rotta che firma l'upload, solo con una sessione valida
+- [ ] Il campo con l'anteprima e il testo alternativo obbligatorio
+- [ ] La CSP del sito che ammette Cloudinary
+
+### 1.5 feat(panel): Salva sul ramo content/ e Pubblica con l'unione automatica
+
+dipende da: 1.1, 1.2
+
+Salva scrive sul ramo `content/` e mostra l'anteprima di Vercel del ramo; Pubblica apre la PR con
+l'unione automatica.
+
+Checklist:
+- [ ] L'anteprima di Vercel del ramo dopo il salvataggio
+- [ ] Lo stato di attesa su Salva e Pubblica, che durano secondi
+- [ ] Pubblica rifiuta se il ramo principale non ha il controllo `ci` obbligatorio, perché senza regole l'unione automatica unisce subito
+- [ ] Un salvataggio su una versione superata chiede di ricaricare, senza perdere il lavoro
+
+### 1.6 feat(panel): il pannello nel template, con i generatori
+
+dipende da: 1.3, 1.4, 1.5
+
+Il template dipende dal pacchetto, e `gen:section` e `gen:collection` registrano nel pannello ciò che
+generano, con le etichette in `.meta()`.
+
+Checklist:
+- [ ] Il pacchetto nel template, con le variabili d'ambiente nello schema di `astro:env`
+- [ ] I generatori scrivono le etichette e la registrazione nel pannello
+- [ ] La guida dei contenuti spiega il pannello, la GitHub App da creare per un sito e i suoi permessi
