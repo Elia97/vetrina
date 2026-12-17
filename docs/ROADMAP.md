@@ -29,7 +29,7 @@
 
 | # | Milestone | Fase | gg | Status |
 |---|---|:-:|:-:|---|
-| 1 | Il pannello dei contenuti | 1 | 8 | 🔲 planned |
+| 1 | Il pannello dei contenuti | 1 | 8 | 🟡 seeded |
 | | **TOTALE** | | **8** | |
 
 <!-- Legenda: 🔲 planned (non ancora seminata) · 🟡 seeded (issue aperte su GitHub) · 🟢 done (Milestone GitHub chiusa) -->
@@ -44,13 +44,19 @@
 ## Milestone 1 — Il pannello dei contenuti
 
 **Fonte:** bespoke, dalla sonda di #289
-**GitHub Milestone:** non ancora seminata
+**GitHub Milestone:** #3 (https://github.com/Elia97/vetrina/milestone/3)
 **Fase 1** · **8 gg**
 
 Il template ha un pannello dei contenuti suo: chi scrive entra con un link via email, modifica testi,
 immagini, liste e voci delle collection in moduli generati dagli schemi Zod, salva su un ramo
 `content/` con la GitHub App del sito e pubblica con una PR che si unisce da sola a CI verde. Il
 codice sta in un pacchetto npm con la sua repo interna, e ogni sito nato dal template lo ha da subito.
+
+Le issue nascono nella repo del codice. Qui si seminano la 1.1, che crea la repo del pacchetto, e la
+1.6, che porta il pannello nel template; le voci 1.2–1.5 sono codice del pacchetto, e si seminano
+nella sua repo dalla roadmap che la 1.1 le dà. I generatori `gen:section` e `gen:collection` stanno
+in officina (`officina gen …`): la loro parte è lavoro di officina, e la 1.6 ne aspetta la release.
+Le 8 giornate sono della milestone intera, in tutte e tre le repo.
 
 ### L'esito della sonda
 
@@ -86,12 +92,8 @@ dura 4,5 s il primo e 1–2,5 s la lettura della pagina.
 
 | Sotto-task | Issue |
 |---|---|
-| feat(panel): il pacchetto del pannello, con la sua repo interna | — |
-| feat(panel): l'accesso con il link via email | — |
-| feat(panel): i moduli di tutte le sezioni e delle collection | — |
-| feat(panel): le immagini su Cloudinary con l'upload firmato | — |
-| feat(panel): Salva sul ramo content/ e Pubblica con l'unione automatica | — |
-| feat(panel): il pannello nel template, con i generatori | — |
+| feat(panel): il pacchetto del pannello, con la sua repo interna | #291 |
+| feat(panel): il pannello nel template, con i generatori | #292 |
 
 ### 1.1 feat(panel): il pacchetto del pannello, con la sua repo interna
 
@@ -102,8 +104,32 @@ Checklist:
 - [ ] La repo interna con CI, release e il pacchetto pubblicato
 - [ ] Il confine degli errori per un'Action che riceve un `FormData`, come `defineSafeAction` per il JSON
 - [ ] I test della sonda portati nel pacchetto, con il YAML identico byte per byte
+- [ ] La roadmap del pacchetto con le voci 1.2–1.5 qui sotto, da seminare nella sua repo
 
-### 1.2 feat(panel): l'accesso con il link via email
+### 1.6 feat(panel): il pannello nel template, con i generatori
+
+dipende da: 1.1
+
+Aspetta anche le voci 1.3, 1.4 e 1.5 nella repo del pacchetto, e la release di officina in cui
+`gen:section` e `gen:collection` scrivono le etichette in `.meta()` e registrano nel pannello ciò
+che generano.
+
+Il template dipende dal pacchetto, e porta dal suo lato ciò che il pacchetto non può cambiare: lo
+schema delle variabili, la CSP, la sitemap, le etichette degli schemi che ha già.
+
+Checklist:
+- [ ] Il pacchetto nel template, con le variabili d'ambiente nello schema di `astro:env`
+- [ ] Le etichette in `.meta()` su tutti gli schemi seed, che oggi non ne hanno
+- [ ] La CSP del sito che ammette Cloudinary
+- [ ] Il pannello fuori dalla sitemap
+- [ ] officina alla release con i generatori del pannello, provati su una sezione e una collection nuove
+- [ ] La guida dei contenuti spiega il pannello, la GitHub App da creare per un sito e i suoi permessi
+
+### Le voci del pacchetto, da seminare nella sua repo
+
+Non diventano issue qui: le porta nella repo del pacchetto la 1.1.
+
+#### 1.2 feat(panel): l'accesso con il link via email
 
 dipende da: 1.1
 
@@ -113,9 +139,9 @@ stanno in una variabile d'ambiente del sito, senza database né password.
 Checklist:
 - [ ] Il link firmato, a scadenza breve e a uso singolo, e la sessione in un cookie firmato
 - [ ] Pagina e Action del pannello rispondono solo a una sessione valida, in locale anche da loopback
-- [ ] Il pannello è fuori dalla sitemap e porta `noindex`
+- [ ] La pagina del pannello porta `noindex`
 
-### 1.3 feat(panel): i moduli di tutte le sezioni e delle collection
+#### 1.3 feat(panel): i moduli di tutte le sezioni e delle collection
 
 dipende da: 1.1
 
@@ -127,9 +153,9 @@ Checklist:
 - [ ] Gli errori dello schema in italiano, sul campo che li ha, e il modulo che tiene quanto scritto
 - [ ] Le voci delle collection: creare, modificare, togliere, con l'indirizzo che non cambia dopo
 
-### 1.4 feat(panel): le immagini su Cloudinary con l'upload firmato
+#### 1.4 feat(panel): le immagini su Cloudinary con l'upload firmato
 
-dipende da: 1.1, 1.2
+dipende da: 1.1, 1.2, 1.3
 
 Un campo immagine carica la foto sull'account Cloudinary del committente, con la firma da una rotta
 del sito per chi ha fatto l'accesso; il sito le serve da Cloudinary.
@@ -137,9 +163,8 @@ del sito per chi ha fatto l'accesso; il sito le serve da Cloudinary.
 Checklist:
 - [ ] La rotta che firma l'upload, solo con una sessione valida
 - [ ] Il campo con l'anteprima e il testo alternativo obbligatorio
-- [ ] La CSP del sito che ammette Cloudinary
 
-### 1.5 feat(panel): Salva sul ramo content/ e Pubblica con l'unione automatica
+#### 1.5 feat(panel): Salva sul ramo content/ e Pubblica con l'unione automatica
 
 dipende da: 1.1, 1.2
 
@@ -152,14 +177,5 @@ Checklist:
 - [ ] Pubblica rifiuta se il ramo principale non ha il controllo `ci` obbligatorio, perché senza regole l'unione automatica unisce subito
 - [ ] Un salvataggio su una versione superata chiede di ricaricare, senza perdere il lavoro
 
-### 1.6 feat(panel): il pannello nel template, con i generatori
-
-dipende da: 1.3, 1.4, 1.5
-
-Il template dipende dal pacchetto, e `gen:section` e `gen:collection` registrano nel pannello ciò che
-generano, con le etichette in `.meta()`.
-
-Checklist:
-- [ ] Il pacchetto nel template, con le variabili d'ambiente nello schema di `astro:env`
-- [ ] I generatori scrivono le etichette e la registrazione nel pannello
-- [ ] La guida dei contenuti spiega il pannello, la GitHub App da creare per un sito e i suoi permessi
+Sovrapposizioni: la 1.3 e la 1.4 toccano lo stesso generatore dei campi, che la 1.4 estende con il
+campo immagine; la 1.2, la 1.4 e la 1.5 lo stesso controllo della sessione sulle Action.
