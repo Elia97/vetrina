@@ -7,9 +7,10 @@ gh label create dependencies --color 0366D6 --description "Dependency updates" -
 gh label create github-actions --color 000000 --description "GitHub Actions updates" --force
 gh label create lighthouse --color FBCA04 --description "Run Lighthouse CI on this PR" --force
 
-echo "==> 2/4 Merge policy: squash ONLY (1 commit/PR on main); title=PR, body empty"
+echo "==> 2/4 Merge policy: squash ONLY (1 commit/PR on main); title=PR, body empty; auto-merge allowed"
 # [HARD] Squash body stays empty; breaking changes need `!` in the title — docs/guides/deploy-ops.md § Release flow.
 gh repo edit \
+  --enable-auto-merge \
   --enable-squash-merge \
   --enable-merge-commit=false \
   --enable-rebase-merge=false \
