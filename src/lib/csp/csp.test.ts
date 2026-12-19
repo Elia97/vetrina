@@ -100,6 +100,19 @@ describe('buildCspContent', () => {
     expect(csp).toContain("form-action 'self'")
   })
 
+  it('shows the photos the content panel stores on Cloudinary', () => {
+    expect(directive('img-src')).toContain('https://res.cloudinary.com')
+  })
+
+  it('lets only the content panel page upload to Cloudinary', () => {
+    const connect = (panel: boolean) =>
+      buildCspContent([sha('a=1')], undefined, { panel })
+        .split('; ')
+        .find((d) => d.startsWith('connect-src'))
+    expect(connect(true)).toContain('https://api.cloudinary.com')
+    expect(connect(false)).not.toContain('https://api.cloudinary.com')
+  })
+
   it('carries no toolbar host outside a preview deploy', () => {
     for (const env of [undefined, 'production', 'development']) {
       const outside = buildCspContent([sha('a=1')], env)

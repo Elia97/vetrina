@@ -21,6 +21,9 @@ importers:
       '@astrojs/vercel':
         specifier: ^11.0.22
         version: 11.0.22(astro@7.4.13(@types/node@24.19.4)(@vercel/functions@3.11.3(ws@8.22.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@7.2.0)(ws@8.22.0)
+      '@elia97/pannello':
+        specifier: ^0.3.0
+        version: 0.3.0(astro@7.4.13(@types/node@24.19.4)(@vercel/functions@3.11.3(ws@8.22.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@lucide/astro':
         specifier: ^1.84.0
         version: 1.84.0(astro@7.4.13(@types/node@24.19.4)(@vercel/functions@3.11.3(ws@8.22.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -56,8 +59,8 @@ importers:
         specifier: ^21.3.0
         version: 21.3.0
       '@elia97/officina':
-        specifier: ^0.23.0
-        version: 0.23.0(@biomejs/biome@2.6.10)(@types/node@24.19.4)(sharp@0.35.6(@types/node@24.19.4))
+        specifier: ^0.24.0
+        version: 0.24.0(@biomejs/biome@2.6.10)(@types/node@24.19.4)(sharp@0.35.6(@types/node@24.19.4))
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
@@ -464,8 +467,8 @@ packages:
     resolution: {integrity: sha512-mHyyEL0eIEqJ6+aF24+AdZRo4bu4W5GdUiCiCx5X7kfDY51ye8GQJ264uOINObrRSKxtSRCOWPpl9hbOy4UzxQ==}
     engines: {node: '>=22'}
 
-  '@elia97/officina@0.23.0':
-    resolution: {integrity: sha512-yaBJZgLmdOS55YNhPEZIYjB3MII9jiTk6NLnsbjhjQzHCKycSX1MERDiJSS6/EXKPYf4XH0ohkRmH3l4kc8Cxw==}
+  '@elia97/officina@0.24.0':
+    resolution: {integrity: sha512-LTX2cpcvP8Oc6Aqhpa1+53EG8PnSfDid6gEfI/DwfZPJOo4u5gnPoLaFSiwa8p5F+u6CBZmQkCEqcOO4eBwZ3A==}
     engines: {node: '>=24.2.0'}
     hasBin: true
     peerDependencies:
@@ -474,6 +477,12 @@ packages:
     peerDependenciesMeta:
       sharp:
         optional: true
+
+  '@elia97/pannello@0.3.0':
+    resolution: {integrity: sha512-4/bdzPO4SHdoiOn2Kso6cJEqi4FuB7nF69GMn1b1U0WyfhRTQEJGPhyAXRe16UMXAL0rlKgoY6kXz6lHr9vYvg==}
+    engines: {node: '>=24.0.0'}
+    peerDependencies:
+      astro: '>=7.0.0 <8.0.0'
 
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
@@ -3851,7 +3860,7 @@ snapshots:
 
   '@conventional-changelog/template@1.4.1': {}
 
-  '@elia97/officina@0.23.0(@biomejs/biome@2.6.10)(@types/node@24.19.4)(sharp@0.35.6(@types/node@24.19.4))':
+  '@elia97/officina@0.24.0(@biomejs/biome@2.6.10)(@types/node@24.19.4)(sharp@0.35.6(@types/node@24.19.4))':
     dependencies:
       '@biomejs/biome': 2.6.10
       plop: 4.0.5(@types/node@24.19.4)
@@ -3861,6 +3870,11 @@ snapshots:
       sharp: 0.35.6(@types/node@24.19.4)
     transitivePeerDependencies:
       - '@types/node'
+
+  '@elia97/pannello@0.3.0(astro@7.4.13(@types/node@24.19.4)(@vercel/functions@3.11.3(ws@8.22.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+    dependencies:
+      astro: 7.4.13(@types/node@24.19.4)(@vercel/functions@3.11.3(ws@8.22.0))(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      yaml: 2.9.1
 
   '@emmetio/abbreviation@2.3.3':
     dependencies:
