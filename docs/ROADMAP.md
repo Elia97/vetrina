@@ -29,7 +29,7 @@
 
 | # | Milestone | Fase | gg | Status |
 |---|---|:-:|:-:|---|
-| 1 | Il pannello dei contenuti | 1 | 8 | 🟡 seeded |
+| 1 | Il pannello dei contenuti | 1 | 8 | 🟢 done |
 | | **TOTALE** | | **8** | |
 
 <!-- Legenda: 🔲 planned (non ancora seminata) · 🟡 seeded (issue aperte su GitHub) · 🟢 done (Milestone GitHub chiusa) -->
@@ -101,10 +101,10 @@ Il codice della sonda diventa un pacchetto npm in una repo interna nuova, con le
 generatore dei campi, riscrittura del YAML, archivio locale e GitHub, pagina e Action.
 
 Checklist:
-- [ ] La repo interna con CI, release e il pacchetto pubblicato
-- [ ] Il confine degli errori per un'Action che riceve un `FormData`, come `defineSafeAction` per il JSON
-- [ ] I test della sonda portati nel pacchetto, con il YAML identico byte per byte
-- [ ] La roadmap del pacchetto con le voci 1.2–1.5 qui sotto, da seminare nella sua repo
+- [x] La repo interna con CI, release e il pacchetto pubblicato
+- [x] Il confine degli errori per un'Action che riceve un `FormData`, come `defineSafeAction` per il JSON
+- [x] I test della sonda portati nel pacchetto, con il YAML identico byte per byte
+- [x] La roadmap del pacchetto con le voci 1.2–1.5 qui sotto, da seminare nella sua repo
 
 ### 1.6 feat(panel): il pannello nel template, con i generatori
 
@@ -121,65 +121,15 @@ testo alternativo dove serve, al posto di `image()` di Astro, che accetta solo f
 generatore dei campi non riconosce.
 
 Checklist:
-- [ ] Il pacchetto nel template, con le variabili d'ambiente nello schema di `astro:env`
-- [ ] Le etichette in `.meta()` su tutti gli schemi seed, che oggi non ne hanno
-- [ ] Gli schemi seed con lo schema dell'immagine del pacchetto al posto di `image()`, con il testo alternativo dove serve
-- [ ] La CSP del sito che ammette Cloudinary
-- [ ] Il pannello fuori dalla sitemap
-- [ ] officina alla release con i generatori del pannello, provati su una sezione e una collection nuove
-- [ ] La guida dei contenuti spiega il pannello, la GitHub App da creare per un sito e i suoi permessi
+- [x] Il pacchetto nel template, con le variabili d'ambiente nello schema di `astro:env`
+- [x] Le etichette in `.meta()` su tutti gli schemi seed, che oggi non ne hanno
+- [x] Gli schemi seed con lo schema dell'immagine del pacchetto al posto di `image()`, con il testo alternativo dove serve
+- [x] La CSP del sito che ammette Cloudinary
+- [x] Il pannello fuori dalla sitemap
+- [x] officina alla release con i generatori del pannello, provati su una sezione e una collection nuove
+- [x] La guida dei contenuti spiega il pannello, la GitHub App da creare per un sito e i suoi permessi
 
-### Le voci del pacchetto, da seminare nella sua repo
+### Le voci del pacchetto
 
-Non diventano issue qui: le porta nella repo del pacchetto la 1.1.
-
-#### 1.2 feat(panel): l'accesso con il link via email
-
-dipende da: 1.1
-
-Chi scrive mette la sua email e riceve da Brevo un link valido pochi minuti; gli indirizzi ammessi
-stanno in una variabile d'ambiente del sito, senza database né password.
-
-Checklist:
-- [ ] Il link firmato, a scadenza breve e a uso singolo, e la sessione in un cookie firmato
-- [ ] Pagina e Action del pannello rispondono solo a una sessione valida, in locale anche da loopback
-- [ ] La pagina del pannello porta `noindex`
-
-#### 1.3 feat(panel): i moduli di tutte le sezioni e delle collection
-
-dipende da: 1.1
-
-Ogni sezione è un singleton raggruppato per pagina, e in un sito con più lingue uno per sezione e per
-lingua; le voci delle collection si aggiungono con l'indirizzo fissato alla creazione.
-
-Checklist:
-- [ ] Il registro delle sezioni ricavato dagli schemi, senza elenchi a mano
-- [ ] Gli errori dello schema in italiano, sul campo che li ha, e il modulo che tiene quanto scritto
-- [ ] Le voci delle collection: creare, modificare, togliere, con l'indirizzo che non cambia dopo
-
-#### 1.4 feat(panel): le immagini su Cloudinary con l'upload firmato
-
-dipende da: 1.1, 1.2, 1.3
-
-Un campo immagine carica la foto sull'account Cloudinary del committente, con la firma da una rotta
-del sito per chi ha fatto l'accesso; il sito le serve da Cloudinary.
-
-Checklist:
-- [ ] La rotta che firma l'upload, solo con una sessione valida
-- [ ] Il campo con l'anteprima e il testo alternativo obbligatorio
-
-#### 1.5 feat(panel): Salva sul ramo content/ e Pubblica con l'unione automatica
-
-dipende da: 1.1, 1.2
-
-Salva scrive sul ramo `content/` e mostra l'anteprima di Vercel del ramo; Pubblica apre la PR con
-l'unione automatica.
-
-Checklist:
-- [ ] L'anteprima di Vercel del ramo dopo il salvataggio
-- [ ] Lo stato di attesa su Salva e Pubblica, che durano secondi
-- [ ] Pubblica rifiuta se il ramo principale non ha il controllo `ci` obbligatorio, perché senza regole l'unione automatica unisce subito
-- [ ] Un salvataggio su una versione superata chiede di ricaricare, senza perdere il lavoro
-
-Sovrapposizioni: la 1.3 e la 1.4 toccano lo stesso generatore dei campi, che la 1.4 estende con il
-campo immagine; la 1.2, la 1.4 e la 1.5 lo stesso controllo della sessione sulle Action.
+Seminate e chiuse nella repo del pacchetto, Elia97/pannello#5–#9, con la 1.7 delle voci delle
+collection: la loro forma finale sta nella roadmap del pacchetto.
