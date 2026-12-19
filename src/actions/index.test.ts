@@ -18,6 +18,8 @@ import { it as dictionary } from '@/i18n/strings/it'
 import { useTranslations } from '@/i18n/translate'
 
 vi.mock('@/lib/vendor/brevo', () => brevoMock)
+// Il pacchetto importa i moduli virtuali del pannello, che esistono solo dentro Astro.
+vi.mock('@elia97/pannello/actions', () => ({ panelActions: { signUpload: {} } }))
 vi.mock('botid/server', () => botidMock)
 vi.mock('astro:config/client', () => import('@test/helpers/second-locale').then((m) => m.twoLocaleConfig))
 vi.mock('@/i18n/ui', async (importOriginal) => {
@@ -36,6 +38,13 @@ describe('server', () => {
     const { server } = await import('@/actions')
 
     expect(server.contact).toBe(contact)
+  })
+
+  it('registers the content panel actions under the key its page calls', async () => {
+    const { panelActions } = await import('@elia97/pannello/actions')
+    const { server } = await import('@/actions')
+
+    expect(server.panel).toBe(panelActions)
   })
 })
 

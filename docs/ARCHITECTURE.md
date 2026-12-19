@@ -5,7 +5,8 @@
 - **Framework**: [Astro](https://astro.build) 7, `output: "static"` (prerenderizzato di default) con `@astrojs/vercel` come adapter di deploy — è lui a fornire il server, quindi l'azione di contatto e ogni rotta `prerender = false` sono on-demand a prescindere dalla modalità di output. La toolchain e le regole che la governano — pnpm e corepack, Node, Biome, `astro/tsconfigs/strictest`, la deroga `prerender = false` — stanno in `CLAUDE.md` § Stack e convenzioni.
 - **`@types/node` è una devDependency diretta di proposito**, anche se nessuno lo importa a mano. Il tipo `UserConfig` di Vite lo tiene come peer: lasciato alla risoluzione transitiva, pnpm installa una copia di Vite per astro e un'altra per vitest, e la chiave `test` che `vitest/config` aggiunge a `UserConfig` non arriva mai al tipo che `getViteConfig()` accetta — a quel punto `vitest.config.ts` non passa il typecheck con «'test' does not exist in type 'UserConfig'». Dichiararlo fissa un peer solo per entrambi. Non toglierlo come inutilizzato.
 - **Deploy**: Vercel. La produzione esce solo da un tag di release, mai da un push su `main`: `ignoreCommand` in `vercel.json` lancia `scripts/vercel-ignore-build.sh`, quindi l'integrazione git produce soltanto preview. Vedi `docs/guides/deploy-ops.md` § Modello di deploy.
-- **Immagini**: gli asset locali vanno sotto `src/assets/**` e passano da `astro:assets`, con `sharp` in `dependencies`. La cartella porta solo `src/assets/placeholder.jpg`, il segnaposto del contenuto che `pnpm gen:section` scrive con l'opzione immagine. `src/assets/**/*.svg` è già escluso dalla formattazione, dal preset che `biome.json` estende. Vedi `docs/guides/rendering-performance.md` § Immagini.
+- **Pannello dei contenuti**: `@elia97/pannello`, una dipendenza con sorgenti e test in `Elia97/pannello`, inietta `/pannello`, reso a richiesta, da cui il cliente aggiorna testi, immagini e liste e salva con la GitHub App del sito su un ramo `content/`. Il sito porta i due registri in `src/lib/panel/`, che i generatori di officina estendono, le Action sotto la chiave `panel`, le variabili nello schema `env` e le etichette `.meta()` sugli schemi. Vedi `docs/guides/content-collections.md` § Il pannello dei contenuti.
+- **Immagini**: quelle dei contenuti stanno su Cloudinary, con lo schema dell'immagine del pannello, e le rende `src/components/ui/panel-image.astro`; quelle del sito vanno sotto `src/assets/**` e passano da `astro:assets`, con `sharp` in `dependencies`. `src/assets/**/*.svg` è già escluso dalla formattazione, dal preset che `biome.json` estende. Vedi `docs/guides/rendering-performance.md` § Immagini.
 - **Gate di qualità**: cinque, e ognuno copre un momento che gli altri non coprono; niente arriva in produzione senza passarli tutti. Vedi `docs/guides/deploy-ops.md` § La catena dei gate.
 - **I gate `check:*`, i generatori di `pnpm gen`, `doctor` e le verifiche di build e di produzione — `perf:bundle`, `smoke:prod`, `analytics:verify`, `lhci` e `gen:icons` — vengono da `@elia97/officina`**, una devDependency con sorgenti e test in `Elia97/officina`: si correggono lì e arrivano qui aggiornando la dipendenza, mai con una copia in `scripts/`, che divergerebbe alla prima modifica. Dallo stesso pacchetto arrivano le due configurazioni che ogni progetto avrebbe identiche — `biome.json` e `lefthook.yml` non fanno che estenderne i preset — e i passi dei workflow, che sono composite action riferite a un tag di versione: girano dentro il job che le chiama, quindi il nome del check, l'`environment` e i segreti restano di questo repository. Quello che cambia da un progetto all'altro — URL del sito, colore delle icone, budget di bundle, intestazioni attese, controlli di smoke propri — si dichiara in `officina.config.ts` alla radice, e qui bastano `siteUrl`, `icons.background` e le `features` perché per il resto i default del pacchetto sono i valori di questo template. `doctor`, dentro `pnpm run ci`, misura quanto di tutto questo è davvero in piedi: agganci dei generatori, ancoraggi dell'iniezione, script, dipendenze e strumenti, residui di ciò che è uscito, preset, workflow con il riferimento fissato e Dependabot, e `officina.config.ts`. Cosa invece resta al pre-volo dei generatori sta in `docs/guides/content-collections.md` § Punti di iniezione dei generatori.
 - **Protezione dagli abusi**: tre livelli sull'azione pubblica, dal più economico — honeypot applicativo, rate limit in memoria e Vercel BotID Basic (in sola osservazione finché `BOTID_ENFORCE=true`). Vedi `docs/guides/forms-email.md` § Protezione dagli abusi.
@@ -39,6 +40,7 @@ src/
   components/
     head/      # metadati, icone, manifest, script pre-paint             machinery
     ui/        # design system (cva + cn), zero JS lato client           machinery
+               #   panel-image: le foto del pannello, aggancio di gen    machinery
                #   non usate dal template, pronte per i progetti:
                #   badge, breadcrumb, cta-banner, reveal, select         machinery
     forms/     # binder di invio, errori di campo, honeypot, BotID       machinery
@@ -63,6 +65,8 @@ src/
     content/   #   lettori di sezioni e voci consapevoli della lingua    machinery
     vendor/    #   client di terze parti (brevo)                         machinery
     schemas/   #   schemi delle content collection                       seed
+    panel/     #   pages, collections: i registri del pannello           seed
+               #   image-url, route                                      machinery
     site.ts    #   identità del sito, fonte unica                        config
     site-url.ts #  SITE_URL, il ripiego e il sito in prova               machinery
     company.ts #   soggetto giuridico, fonte unica                       config
@@ -76,7 +80,6 @@ src/
                #   guards.ts: admitSubmission(), le guardie condivise    machinery
   emails/      # le email delle azioni, una per modulo                   seed
   content/     # dati delle collection                                   example
-  assets/      # immagini locali; placeholder.jpg per gen:section        seed
   styles/      # tokens.css — la superficie del rebranding               config
                #   light, dark, globals, sources                         machinery
   middleware.ts # X-Robots-Tag, e la CSP dell'HTML reso a richiesta      machinery
@@ -107,7 +110,7 @@ copie che divergono.
 
 | Dominio | Percorsi | Agente | Guida |
 |---|---|---|---|
-| Content collection, schemi Zod, MDX/Markdown, i18n | `src/content/**`, `src/lib/content/**`, `src/lib/schemas/**`, `src/i18n/**` | `content-agent` | `content-collections.md` |
+| Content collection, schemi Zod, MDX/Markdown, i18n | `src/content/**`, `src/lib/content/**`, `src/lib/schemas/**`, `src/lib/panel/**`, `src/i18n/**` | `content-agent` | `content-collections.md` |
 | Componenti, isole interattive, markup e accessibilità | `src/components/**` (non di contenuto), `src/layouts/**`, `src/lib/overlay/**`, `src/lib/a11y/**`, `src/styles/**` | `ui-agent` | `ui-components.md` |
 | Meta tag, JSON-LD, sitemap e robots, OG | `src/lib/seo/**`, `src/components/head/**` | `seo-agent` | `seo.md` |
 | Form, Astro Action, email | `src/actions/**`, `src/emails/**`, `src/lib/emails/**`, `src/lib/forms/**`, `src/lib/vendor/**` | `forms-agent` | `forms-email.md` |

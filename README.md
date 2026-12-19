@@ -155,6 +155,10 @@ la CI, con `pnpm run check:links` sulla build.
 - **Pagine a sezioni** (`src/content/homepage/*.yml` per la homepage): un YAML per sezione, accesso
   tipizzato solo tramite `get<Nome>Sections(locale)` — che è anche la cucitura verso un CMS.
   `pnpm gen:collection` ne crea altre.
+- **Pannello dei contenuti** (`/pannello`, da `@elia97/pannello`): il cliente aggiorna testi,
+  foto e liste da solo, entra con un link via email e pubblica con una PR che si unisce a CI verde.
+  Le foto vanno su Cloudinary. Per un sito servono la GitHub App e le variabili di
+  `docs/guides/content-collections.md` § Il pannello dei contenuti.
 - **i18n additiva per costruzione**: la lingua di default tiene per sempre URL senza prefisso e file
   di contenuto PIATTI, quindi una seconda lingua non è mai una ristrutturazione (§ Aggiungere una
   lingua, sotto).
