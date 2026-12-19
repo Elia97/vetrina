@@ -484,6 +484,14 @@ si merge la release PR che release-please tiene aperta. Il tag, la release GitHu
 produzione seguono da soli; l'URL del deployment viene riportato nel log del job e registrato
 sull'ambiente `production`. Si conferma con `pnpm smoke:prod` contro l'apice.
 
+**La release di soli contenuti** — in un sito con il pannello la release PR che porta soltanto ciò
+che il cliente ha pubblicato si unisce da sola, a CI verde; ogni altra aspetta il merge a mano, come
+sopra. La regola e i suoi casi stanno in § Flusso di release. Una release di soli contenuti ferma
+non si unisce a mano di iniziativa: si guarda perché. Una CI rossa si legge come su ogni PR; senza
+`RELEASE_PLEASE_TOKEN` il job `content-release` lascia un avviso nel log e la PR resta al merge a
+mano; con l'unione automatica spenta nelle impostazioni della repo, `gh pr merge --auto` fallisce e
+il job è rosso, e si rilancia `scripts/bootstrap-github.sh`.
+
 **Controllare una preview** — ogni branch pushato ne riceve una, tranne `main`, `release-please--*` e
 `dependabot/**`, e non serve nessuna PR. Gli host di preview sono in noindex per la regola di
 `vercel.json`; si conferma con `curl -sI https://<preview>.vercel.app/ | grep -i x-robots-tag`.
@@ -606,6 +614,20 @@ spedire qualcosa che la strada della release avrebbe preso.
   proposito dall'altra parte della linea: i suoi aggiornamenti sono `chore(deps)`, quindi una
   dipendenza aggiornata viaggia col primo commit rilasciabile — e una patch di sicurezza che deve
   uscire subito ne ha bisogno di uno, oppure di un lancio manuale di `deploy.yml` su un tag.
+- **La release di soli contenuti si unisce da sola**, ed è l'unica: lo decide, a ogni push su
+  `main`, il job `content-release` di `release-please.yml`, con la regola di
+  `scripts/content-release.ts`. La release PR aperta, quella con l'etichetta `autorelease: pending`,
+  è di soli contenuti quando `@elia97/pannello` è fra le dipendenze di `package.json`, esiste già un
+  tag `v*` e ogni commit da quel tag a `main` ha il titolo `fix(content): …`, senza `!`. Allora il
+  job accende l'unione automatica in squash; altrimenti la spegne, se c'era, perché un commit di
+  codice arrivato dopo non parta con una release già armata. Basta un `chore(deps)` fra i commit, o
+  un `docs`, perché la release aspetti il merge a mano. Il primo tag resta sempre a mano: è la messa
+  online (§ Checklist per il go-live).
+- **L'unione automatica la accende `RELEASE_PLEASE_TOKEN`, mai il `GITHUB_TOKEN`.** Un merge che
+  il `GITHUB_TOKEN` fa scattare spinge su `main` senza far partire nessun workflow, quindi
+  release-please non taglierebbe il tag e il deploy non partirebbe: la release risulterebbe unita
+  con la produzione ferma. Senza il PAT il job si salta con un avviso. L'unione automatica deve
+  anche essere permessa nelle impostazioni della repo, e la permette `scripts/bootstrap-github.sh`.
 
 ## Checklist per il go-live
 
@@ -618,7 +640,9 @@ spedire qualcosa che la strada della release avrebbe preso.
 3. Ignored Build Step vuoto nella dashboard: il comando lo dichiara `ignoreCommand` in `vercel.json`,
    e un progetto più vecchio che lo porta anche lì ha due fonti per la stessa regola.
 4. `bash scripts/bootstrap-github.sh` lanciato sul repo (è idempotente).
-5. Secret del repo impostati; la prima PR di release-please mergiata.
+5. Secret del repo impostati; la prima PR di release-please mergiata a mano, anche in un sito con
+   il pannello: l'unione automatica della release di soli contenuti parte dal secondo tag
+   (§ Flusso di release).
 6. DKIM, SPF e DMARC del dominio mittente verificati in Brevo, `CONTACT_*` e `BREVO_API_KEY`
    impostati nel progetto Vercel. Senza le tre `CONTACT_*` il job di deploy si ferma dopo
    `vercel pull`.
