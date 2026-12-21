@@ -550,17 +550,18 @@ spedire qualcosa che la strada della release avrebbe preso.
   quando manca **in sviluppo non fa niente ma lo dice, in produzione rifiuta esplicitamente**
   (`BREVO_API_KEY` è il riferimento). Il silenzio è il modo di fallire da evitare: un form che
   «riesce» perdendo il contatto è peggio di un errore.
-- Su Vercel, le variabili che la build deve poter leggere si creano come **Plain**, non Sensitive: la
-  build legge l'ambiente al momento del `vercel pull`, e lì un valore Sensitive non è disponibile
-  (`BOTID_ENFORCE` è l'esempio vivo). Una variabile Sensitive non fallisce nemmeno rumorosamente:
+- Su Vercel, le variabili che la build deve poter leggere si creano come **Config**, non Secret: la
+  build legge l'ambiente al momento del `vercel pull`, e lì un valore Secret non è disponibile
+  (`BOTID_ENFORCE` è l'esempio vivo). Una variabile Secret non fallisce nemmeno rumorosamente:
   arriva come la stringa letterale `[SENSITIVE]`, ed è il motivo per cui gli id di iubenda si
   validano come numerici prima dell'uso (`src/lib/analytics/tracking.ts` per il sito,
   `src/lib/legal/policy-id.ts` per le policy) invece di essere infilati dentro l'URL di un'API. **`vercel env add`
-  salva come Sensitive di default**, quindi si passa `--no-sensitive` e si conferma con un
+  salva come Secret di default**, quindi con Vercel CLI 59 si passa il tipo, per più ambienti in una
+  volta: `vercel env add <NOME> production,preview --type config`. Poi si conferma con un
   `vercel pull` prima di fidarsi, altrimenti la funzione deployata riceve `[SENSITIVE]` come chiave
   API.
 - **[HARD] Quel guasto arriva in produzione e salta la preview.** Il job di release costruisce
-  *fuori* da Vercel (`vercel pull` → `vercel build --prod`), quindi una `PUBLIC_*` Sensitive viene
+  *fuori* da Vercel (`vercel pull` → `vercel build --prod`), quindi una `PUBLIC_*` Secret viene
   incorporata nel bundle come valore vuoto e la funzionalità che la legge smette di fare qualcosa in
   silenzio. Una preview la costruisce *Vercel*, che i valori veri ce li ha, quindi sembra tutto a
   posto: il difetto esiste solo dove nessuno sta guardando.
@@ -635,6 +636,10 @@ spedire qualcosa che la strada della release avrebbe preso.
    `pnpm smoke:prod` si rifiuta di girare senza un URL finché è il segnaposto), e
    `pnpm run check:placeholders` esce 0: il job di deploy si ferma su ogni segnaposto rimasto in
    `site.ts`, `company.ts` e nei dizionari, e su `SITE_URL` assente dall'ambiente di produzione.
+   Lo stesso per `CONTACT_FROM_EMAIL`, `CONTACT_FROM_NAME` e `CONTACT_TO_EMAIL`, anche quando
+   bastano i default di `astro.config.mjs`: si creano prima del primo deploy, come Config, in
+   produzione e in preview (`vercel env add <NOME> production,preview --type config`), altrimenti
+   il job si ferma dopo `vercel pull`.
 2. Dominio aggiunto in Vercel, DNS puntato, HTTPS emesso. Si decide l'host canonico (apice o `www`) e
    si dichiara il redirect in `vercel.json`.
 3. Ignored Build Step vuoto nella dashboard: il comando lo dichiara `ignoreCommand` in `vercel.json`,
@@ -644,9 +649,8 @@ spedire qualcosa che la strada della release avrebbe preso.
 5. Secret del repo impostati; la prima PR di release-please mergiata a mano, anche in un sito con
    il pannello: l'unione automatica della release di soli contenuti parte dal secondo tag
    (§ Flusso di release).
-6. DKIM, SPF e DMARC del dominio mittente verificati in Brevo, `CONTACT_*` e `BREVO_API_KEY`
-   impostati nel progetto Vercel. Senza le tre `CONTACT_*` il job di deploy si ferma dopo
-   `vercel pull`.
+6. DKIM, SPF e DMARC del dominio mittente verificati in Brevo, `BREVO_API_KEY` impostata nel
+   progetto Vercel.
 7. Un invio vero del form di contatto da un browser visto arrivare; poi si valuta
    `BOTID_ENFORCE=true`.
 8. `pnpm smoke:prod` verde contro l'apice.

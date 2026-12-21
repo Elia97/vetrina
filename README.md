@@ -225,7 +225,7 @@ non carica nessun tag e non scrive nessun cookie non essenziale. Per accenderlo:
 
 1. Crea per il cliente il sito iubenda con la sua cookie policy, e il container GTM.
 2. Imposta `PUBLIC_GTM_ID`, `PUBLIC_IUBENDA_SITE_ID` e `PUBLIC_IUBENDA_COOKIE_POLICY_ID` — su Vercel
-   come variabili **Plain**, mai Sensitive (una variabile Sensitive arriva alla build come la
+   come variabili **Config**, mai Secret (una variabile Secret arriva alla build come la
    stringa letterale `[SENSITIVE]`). Sono id pubblici che finiscono nel bundle, non segreti. In un
    sito con più lingue iubenda dà un id di policy per lingua: `PUBLIC_IUBENDA_COOKIE_POLICY_ID`
    resta quello della lingua di default, e `PUBLIC_IUBENDA_COOKIE_POLICY_IDS` porta le altre come
