@@ -257,6 +257,12 @@ dall'account che possiede la repo:
    `PANEL_GITHUB_APP_ID`.
 5. Le variabili su Vercel, in produzione e nelle preview, come **Plain**, e in `.env.example` i
    loro nomi (`deploy-ops.md` § Variabili d'ambiente).
+6. La creazione dei deployment di GitHub accesa sul progetto Vercel,
+   `gitProviderOptions.createDeployments` a `enabled`: il pannello trova il link all'anteprima nei
+   deployment del commit, e con l'opzione spenta Vercel scrive soltanto lo stato del commit, così
+   il link non compare mai. Non si dichiara in `vercel.json`: la accende il passo 4/5 di
+   `scripts/bootstrap-github.sh`, rilanciato con `VERCEL_TOKEN` nell'ambiente dopo il collegamento
+   del progetto, e la rilegge per conferma.
 
 Pubblica apre una PR dal ramo dei contenuti con l'unione automatica, e la rifiuta se il ruleset di
 `main` non chiede il controllo `ci`: è la regola che `scripts/bootstrap-github.sh` scrive, insieme

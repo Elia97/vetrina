@@ -639,7 +639,8 @@ spedire qualcosa che la strada della release avrebbe preso.
    si dichiara il redirect in `vercel.json`.
 3. Ignored Build Step vuoto nella dashboard: il comando lo dichiara `ignoreCommand` in `vercel.json`,
    e un progetto più vecchio che lo porta anche lì ha due fonti per la stessa regola.
-4. `bash scripts/bootstrap-github.sh` lanciato sul repo (è idempotente).
+4. `bash scripts/bootstrap-github.sh` lanciato sul repo (è idempotente), con `VERCEL_TOKEN`
+   nell'ambiente dopo il collegamento a Vercel, perché il passo 4/5 accenda i deployment di GitHub.
 5. Secret del repo impostati; la prima PR di release-please mergiata a mano, anche in un sito con
    il pannello: l'unione automatica della release di soli contenuti parte dal secondo tag
    (§ Flusso di release).
