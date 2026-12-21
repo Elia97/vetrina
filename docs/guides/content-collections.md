@@ -210,8 +210,9 @@ salvataggio. Qui sta ciò che il sito porta dal suo lato.
 
 - **I due registri.** `src/lib/panel/pages.ts` elenca le pagine a sezioni, con
   `definePanelPages`: per ogni sezione il titolo nel menu, il file del contenuto nella lingua di
-  default e lo schema. `src/lib/panel/collections.ts` elenca le collection di dati e di documenti,
-  con `definePanelCollections`: cartella, formato `yaml` o `markdown` e schema. Li legge
+  default, lo schema e il componente che la rende. `src/lib/panel/collections.ts` elenca le
+  collection di dati e di documenti, con `definePanelCollections`: cartella, formato `yaml` o
+  `markdown` e schema, con un componente facoltativo per il canvas. Li legge
   l'integrazione in `astro.config.mjs`, e li scrivono i generatori (§ Punti di iniezione): a mano si
   tocca solo il titolo che il generatore ha dedotto dal nome.
 - **Le etichette.** Il modulo nasce dallo schema, e ogni campo che chi scrive vede porta
@@ -223,12 +224,21 @@ salvataggio. Qui sta ciò che il sito porta dal suo lato.
   mai `image()` di Astro, che accetta solo file locali e che il pannello non sa compilare. `src` è
   un indirizzo di Cloudinary o un percorso del sito che comincia con `/`, e il componente lo rende
   con `src/components/ui/panel-image.astro` (`docs/guides/rendering-performance.md` § Immagini).
+- **Il canvas di anteprima.** Accanto al modulo il pannello mostra la sezione com'è sul sito, e la
+  aggiorna mentre si scrive: è un iframe su `/pannello/anteprima`, che rende il `component` del
+  registro dentro il `layout` dato all'integrazione, `src/layouts/document.astro`, il guscio senza
+  header, footer e tracciamento. Una sezione registrata senza `component` resta senza canvas, e il
+  test dei registri la ferma. Nel canvas i testi portano in coda il nome del campo in caratteri
+  invisibili: un componente non confronta un testo libero con un valore fisso, per quello lo schema
+  ha `z.enum`. L'iframe lo ammettono la CSP e un'eccezione di `vercel.json` (`deploy-ops.md`
+  § Content-Security-Policy).
 - **Le Action** si registrano in `src/actions/index.ts` con la chiave `panel`, che la pagina del
   pannello chiama per nome.
 - **Fuori dall'indice.** `/pannello` sta in `NOINDEX_PATHS` di `src/lib/seo/crawl-paths.ts`, quindi
   fuori dalla sitemap e con `X-Robots-Tag` sulle sue risposte; non sta in `robots.txt`, che lo
   annuncerebbe a chiunque lo legga. La sua CSP, scritta dal middleware, ammette
-  `https://api.cloudinary.com` fra le connessioni, che le altre pagine non hanno.
+  `https://api.cloudinary.com` fra le connessioni e `'self'` fra gli iframe, che le altre pagine non
+  hanno.
 
 ### Le variabili e la GitHub App di un sito
 

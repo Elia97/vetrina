@@ -49,6 +49,7 @@ export default defineConfig({
     panel({
       pages: './src/lib/panel/pages.ts',
       collections: './src/lib/panel/collections.ts',
+      layout: './src/layouts/document.astro',
       route: PANEL_ROUTE,
     }),
   ],

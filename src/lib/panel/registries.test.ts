@@ -17,6 +17,10 @@ describe('the content panel registry of pages', () => {
     expect(existsSync(section.file), section.file).toBe(true)
     expect(section.schema.shape.section.value).toBe(name)
   })
+
+  it.each(sections)('%s carries the component the canvas renders', (_name, section) => {
+    expect(section.component).toBeTypeOf('function')
+  })
 })
 
 describe('the content panel registry of collections', () => {
