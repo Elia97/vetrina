@@ -105,7 +105,7 @@ export default defineConfig({
       PANEL_GITHUB_REPO: envField.string({ context: 'server', access: 'secret', optional: true }),
       PANEL_BASE_BRANCH: envField.string({ context: 'server', access: 'secret', optional: true }),
       PANEL_CONTENT_BRANCH: envField.string({ context: 'server', access: 'secret', optional: true }),
-      // Su Vercel si creano Plain, mai Sensitive: una variabile Sensitive arriva a un
+      // Su Vercel si creano Config, mai Secret: una variabile Secret arriva a un
       // pull prebuilt come la stringa letterale "[SENSITIVE]".
       PUBLIC_GTM_ID: envField.string({
         context: 'client',

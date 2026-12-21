@@ -255,7 +255,7 @@ dall'account che possiede la repo:
 4. L'installazione sulla sola repo del sito: il numero in fondo all'indirizzo della pagina
    dell'installazione è `PANEL_GITHUB_INSTALLATION_ID`, l'*App ID* della pagina della App è
    `PANEL_GITHUB_APP_ID`.
-5. Le variabili su Vercel, in produzione e nelle preview, come **Plain**, e in `.env.example` i
+5. Le variabili su Vercel, in produzione e nelle preview, come **Config**, e in `.env.example` i
    loro nomi (`deploy-ops.md` § Variabili d'ambiente).
 6. La creazione dei deployment di GitHub accesa sul progetto Vercel,
    `gitProviderOptions.createDeployments` a `enabled`: il pannello trova il link all'anteprima nei

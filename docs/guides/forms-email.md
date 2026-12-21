@@ -170,8 +170,8 @@ Regole che vale la pena tenere in un progetto:
   invisibile — un contatto che semplicemente non arriva — quindi l'applicazione aspetta di aver
   visto un invio da browser vero passare su un deploy. Il percorso di promozione non richiede
   modifiche al codice: si guardano i log della funzione cercando `bot detected — observe mode` su
-  invii che sai essere umani, e quando restano puliti si imposta `BOTID_ENFORCE=true` (Plain, **mai**
-  Sensitive) nel provider di deploy e si rideploya. La classificazione gira comunque: il flag decide
+  invii che sai essere umani, e quando restano puliti si imposta `BOTID_ENFORCE=true` (Config, **mai**
+  Secret) nel provider di deploy e si rideploya. La classificazione gira comunque: il flag decide
   solo la conseguenza.
 - BotID legge la richiesta dal contesto di Vercel: non c'è niente da passargli a mano.
 - Scalata senza modifiche al codice: **Deep Analysis** dal pannello Vercel (Firewall → Rules; piano
