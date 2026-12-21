@@ -69,7 +69,7 @@ commerciale: brief, decisioni, stima e verbali stanno nel sistema; qui si scrive
    dependabot, merge solo in squash, permessi Actions per release-please, e il ruleset su `main` (PR
    obbligatoria, `ci` come check richiesto, branch aggiornato prima del merge, nessun push diretto).
    Su un repository privato il ruleset chiede GitHub Pro sull'account, o GitHub Team
-   sull'organizzazione (passi 1 e 6): senza, lo script si ferma al passo 4/4, dice che cosa manca ed
+   sull'organizzazione (passi 1 e 6): senza, lo script si ferma al passo 5/5, dice che cosa manca ed
    esce con errore. Si può rilanciare quando si vuole, anche dopo l'upgrade: ogni passo è
    idempotente. Non ricorrere ad `ADMIN_BYPASS=1`: su un progetto cliente rimette `ci` al rango di
    suggerimento.
@@ -77,6 +77,10 @@ commerciale: brief, decisioni, stima e verbali stanno nel sistema; qui si scrive
    `ignoreCommand` in `vercel.json`, ed è quello che tiene la produzione legata a un tag di release
    invece che a ogni push. Se il progetto Vercel ce l'ha già impostato dalla dashboard, svuotalo:
    `vercel.json` lo sovrascrive, e due fonti per la stessa regola divergono alla prima modifica.
+   Collegato il progetto, rilancia `VERCEL_TOKEN=… bash scripts/bootstrap-github.sh`: il passo 4/5
+   accende la creazione dei deployment di GitHub sul progetto Vercel, che non si dichiara in
+   `vercel.json` e da cui il pannello dei contenuti legge il link all'anteprima. Al primo giro,
+   senza il token o senza `.vercel/project.json`, quel passo si salta.
 10. Imposta i secret di release (§ Secret di release, sotto): senza `RELEASE_PLEASE_TOKEN` la
     release PR non riceve mai il check `ci` e non si può mergiare. Poi riaccendi ciò che avevi
     spento: `gh workflow enable release-please.yml`. Dependabot no: lo riattiva la milestone
