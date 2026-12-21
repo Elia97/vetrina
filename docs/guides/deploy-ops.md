@@ -208,15 +208,15 @@ l'unico segnale disponibile prima del deploy:
 
 | Test | Presidia |
 |---|---|
-| `src/vercel-headers.test.ts` | le sei intestazioni di sicurezza incondizionate, `frame-ancestors 'none'`, e che nessuna fra `default-src`, `script-src`, `style-src`, `connect-src` e `img-src` stia qui dentro |
+| `src/vercel-headers.test.ts` | le sei intestazioni di sicurezza incondizionate, `frame-ancestors 'none'`, e che nessuna fra `default-src`, `script-src`, `style-src`, `connect-src` e `img-src` stia qui dentro; l'eccezione del canvas del pannello, sulla sua sola route e dopo la regola generale |
 | `src/vercel-robots.test.ts` | la regola di noindex su `*.vercel.app`, e che non corrisponda mai al dominio personalizzato |
 | `src/vercel-botid.test.ts` | i rewrite del proxy BotID e la posizione della sovrascrittura di `X-Frame-Options` |
 | `src/vercel-git.test.ts` | `ignoreCommand` e il suo script, più i branch che non ricevono deploy |
 | `src/lib/csp/csp.test.ts` | ogni altra direttiva CSP — vedi § Content-Security-Policy |
 
 L'ordine delle regole conta e i test lo codificano: **vince l'ultima regola di intestazione che
-corrisponde**, quindi la sovrascrittura `SAMEORIGIN` per il percorso di BotID deve stare *dopo* il
-`DENY` globale.
+corrisponde**, quindi le due sovrascritture del `DENY` globale — `SAMEORIGIN` per il percorso di
+BotID, e `SAMEORIGIN` con `frame-ancestors 'self'` per `/pannello/anteprima` — devono stare *dopo*.
 
 I deploy di preview sono in noindex per una regola di intestazione `has: host`, non per
 `src/middleware.ts` — vedi `seo.md` § Deploy di preview.
@@ -240,7 +240,9 @@ La policy si **costruisce dal codice, non si dichiara in `vercel.json`**. Due me
 quello che una CSP in `<meta>` può esprimere:
 
 - `vercel.json` porta `frame-ancestors 'none'` e nient'altro: è l'unica direttiva che una CSP in
-  `<meta>` ignora, quindi deve viaggiare come intestazione.
+  `<meta>` ignora, quindi deve viaggiare come intestazione. Vale `'self'` solo su
+  `/pannello/anteprima`, il canvas che il pannello apre in un iframe della stessa origine: se la
+  route del pannello cambia, in `src/lib/panel/route.ts`, il suo `source` cambia con lei.
 - Tutto il resto sta in un `<meta>` subito dopo `<meta charset>`: una CSP in meta governa solo
   quello che la segue, quindi deve precedere ogni script. Lo scrive `cspIntegration()`
   (`src/lib/csp/integration.ts`, registrata in `astro.config.mjs`) nelle pagine prerenderizzate, e

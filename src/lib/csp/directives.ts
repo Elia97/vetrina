@@ -80,9 +80,11 @@ const PREVIEW: Sources = {
   'manifest-src': ["'self'", 'https://vercel.com'],
 }
 
-// Solo sulla pagina del pannello, che carica le foto su Cloudinary (README di @elia97/pannello, § Le immagini).
+// @elia97/pannello carica le foto su Cloudinary e mostra il canvas in un iframe della stessa origine
+// (il suo README, § Le immagini e § L'anteprima mentre si scrive).
 const PANEL: Sources = {
   'connect-src': ['https://api.cloudinary.com'],
+  'frame-src': ["'self'"],
 }
 
 // Vercel imposta `VERCEL_ENV` a `preview` solo sui deploy di preview: in produzione, in CI e in

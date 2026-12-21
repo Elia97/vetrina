@@ -134,4 +134,12 @@ describe('the policy of the content panel', () => {
     expect(login).toContain('https://api.cloudinary.com')
     expect(other).not.toContain('https://api.cloudinary.com')
   })
+
+  it('lets only the content panel frame its own origin', async () => {
+    const panel = await (await run('/pannello', htmlResponse())).text()
+    const other = await (await run('/login', htmlResponse())).text()
+
+    expect(panel).toContain("frame-src https://www.googletagmanager.com 'self'")
+    expect(other).not.toMatch(/frame-src[^;]*'self'/)
+  })
 })
