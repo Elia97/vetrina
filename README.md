@@ -29,9 +29,14 @@ commerciale: brief, decisioni, stima e verbali stanno nel sistema; qui si scrive
 
 1. Su GitHub, **«Use this template» → «Create a new repository»**, privato, sotto il tuo account e
    non nell'organizzazione del committente (non `git clone`, che si trascinerebbe dietro la storia
-   git e i tag di release di questo repo). L'account deve avere GitHub Pro prima del passo 8: con
-   GitHub Free un repository privato non ha i ruleset, e senza quello su `main` la PR obbligatoria
-   e il check `ci` restano una convenzione.
+   git e i tag di release di questo repo). Con GitHub Free un repository privato non ha i ruleset, e
+   senza quello su `main` la PR obbligatoria e il check `ci` restano una convenzione. Prima del passo
+   8 si sceglie quindi una di due strade:
+   - **GitHub Pro sull'account**, e il repo resta privato: è la strada di un progetto cliente;
+   - **il repository pubblico**, per un progetto senza niente di riservato: GitHub Free i ruleset sui
+     repository pubblici li ha. Chiunque vede tutto, non solo il codice di oggi: la storia git
+     dall'inizio, con nome ed email degli autori dei commit, `docs/ROADMAP.md`, issue, PR e log
+     delle Actions. Ciò che è già in un commit si vede anche se un commit dopo l'ha tolto.
 2. Clonalo nella cartella del progetto del sistema (`progetti/<id>/repo/`), poi `corepack enable &&
    pnpm install`: installa dipendenze e hook git (lefthook).
 3. **Metti dependabot in pausa**. Il primo giro è già partito: «Use this template» crea il commit
@@ -60,7 +65,7 @@ commerciale: brief, decisioni, stima e verbali stanno nel sistema; qui si scrive
    (GitHub Team o Enterprise Cloud), trasferisci il repo all'organizzazione, aggiorna `origin`
    (`git remote set-url origin …`) e verifica che l'app Vercel sia installata sull'organizzazione
    di destinazione, altrimenti il collegamento git del progetto si rompe. Con un'organizzazione su
-   GitHub Free il repo resta sul tuo account, che ha GitHub Pro dal passo 1.
+   GitHub Free il repo resta sul tuo account, con la strada scelta al passo 1.
 7. Riallinea lo scaffold al template corrente, che nel frattempo è cambiato: `git remote add
    template git@github.com:Elia97/vetrina.git`, `git fetch template`, `git diff HEAD
    template/main -- ':!docs' ':!README.md' ':!.github/dependabot.yml'`. Le storie sono scorrelate:
@@ -69,14 +74,22 @@ commerciale: brief, decisioni, stima e verbali stanno nel sistema; qui si scrive
    dependabot, merge solo in squash, permessi Actions per release-please, e il ruleset su `main` (PR
    obbligatoria, `ci` come check richiesto, branch aggiornato prima del merge, nessun push diretto).
    Su un repository privato il ruleset chiede GitHub Pro sull'account, o GitHub Team
-   sull'organizzazione (passi 1 e 6): senza, lo script si ferma al passo 5/5, dice che cosa manca ed
-   esce con errore. Si può rilanciare quando si vuole, anche dopo l'upgrade: ogni passo è
-   idempotente. Non ricorrere ad `ADMIN_BYPASS=1`: su un progetto cliente rimette `ci` al rango di
-   suggerimento.
+   sull'organizzazione (passi 1 e 6); su uno pubblico basta GitHub Free. Se la strada scelta è il
+   repository pubblico, si rende pubblico adesso, prima dello script:
+   `gh repo edit --visibility public --accept-visibility-change-consequences`. Senza una delle due
+   strade lo script si ferma al passo 5/5, dice che cosa manca ed esce con errore. Si può rilanciare
+   quando si vuole, anche dopo l'upgrade o il cambio di visibilità: ogni passo è idempotente. Non
+   ricorrere ad `ADMIN_BYPASS=1`: su un progetto cliente rimette `ci` al rango di suggerimento.
 9. Collega il repo a un progetto Vercel. L'*Ignored Build Step* non si imposta a mano: lo dichiara
    `ignoreCommand` in `vercel.json`, ed è quello che tiene la produzione legata a un tag di release
    invece che a ogni push. Se il progetto Vercel ce l'ha già impostato dalla dashboard, svuotalo:
    `vercel.json` lo sovrascrive, e due fonti per la stessa regola divergono alla prima modifica.
+   **Il primo deployment del progetto esce come produzione**, anche dal push di un branch: per Vercel
+   lo è sempre, e resta il live su `*.vercel.app`, in `noindex`, fino al primo tag di release. Dal
+   secondo in poi i branch danno preview. Prima di quel push non serve niente, ma il build legge le
+   variabili di Production, non quelle impostate solo per Preview: se `BREVO_API_KEY` c'è già, metti
+   in Production anche quelle del sito in prova (`docs/guides/deploy-ops.md` § Procedure), così il
+   form non scrive a indirizzi veri.
    Collegato il progetto, rilancia `VERCEL_TOKEN=… bash scripts/bootstrap-github.sh`: il passo 4/5
    accende la creazione dei deployment di GitHub sul progetto Vercel, che non si dichiara in
    `vercel.json` e da cui il pannello dei contenuti legge il link all'anteprima. Al primo giro,

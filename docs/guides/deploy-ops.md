@@ -10,7 +10,8 @@ di niente, in questo file.
 
 ## Modello di deploy
 
-La produzione esce **solo da un tag di release**, mai da un push su `main`:
+La produzione esce **solo da un tag di release**, mai da un push su `main`, con una sola eccezione,
+il primo deployment di un progetto Vercel nuovo:
 
 - `scripts/vercel-ignore-build.sh` arriva a Vercel da `ignoreCommand` in `vercel.json`, che
   sovrascrive l'*Ignored Build Step* delle impostazioni di progetto (documentazione Vercel,
@@ -25,9 +26,12 @@ La produzione esce **solo da un tag di release**, mai da un push su `main`:
   `deploy.yml` costruisce fuori da Vercel con `vercel build --prod` e carica l'artefatto già pronto
   con `vercel deploy --prebuilt` (documentazione Vercel, `cli/build`): la strada del tag non incontra
   mai questa regola.
-- **I preview esistono dal primo push, la produzione no.** Ogni branch pushato ne riceve uno, ma
-  prima del primo tag di release non esiste nessun deployment di produzione: vale la pena saperlo
-  prima di promettere un link a un cliente.
+- **Il primo deployment di un progetto Vercel è l'eccezione.** Vercel lo tratta sempre come
+  produzione, anche dal push di un branch, e lo costruisce con le variabili di Production; conta
+  anche se fallisce o viene annullato (documentazione Vercel, `deployments/environments` § First
+  deployment). Se riesce resta il live su `*.vercel.app` fino al primo tag di release: vale la pena
+  saperlo prima di promettere un link a un cliente. Da lì in poi ogni branch pushato riceve un
+  preview.
 - Il deploy di produzione è `.github/workflows/deploy.yml`: fa il checkout del **tag** rilasciato
   (non di quello che `main` punta in quel momento), poi il controllo che il tag installi la stessa
   versione di `@elia97/officina` dell'action → `pnpm run check:placeholders` → `vercel pull --prod`
