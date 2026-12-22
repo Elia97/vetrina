@@ -87,6 +87,12 @@ export default defineConfig({
         access: 'public',
         default: 'info@example.com',
       }),
+      // Sul piano gratuito di iubenda l'API dei documenti risponde 403.
+      IUBENDA_DOCUMENTS_API: envField.boolean({
+        context: 'server',
+        access: 'public',
+        default: false,
+      }),
       // Non è un interruttore: BotID classifica comunque, questo sceglie solo cosa
       // succede a una richiesta che chiama bot — false osserva e registra, true rifiuta.
       BOTID_ENFORCE: envField.boolean({

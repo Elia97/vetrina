@@ -186,9 +186,10 @@ la CI, con `pnpm run check:links` sulla build.
   sviluppo non fa niente e in produzione rifiuta), email transazionali e interfaccia accessibile
   (`/contatti`). Le convenzioni sono in `docs/guides/forms-email.md`, la configurazione qui sotto.
 - **Pagine di errore e legali**: 404 e 500, più `privacy`, `cookie-policy` e `termini`. Le prime due
-  arrivano da iubenda — scaricate e ripulite in fase di build una volta impostato un id di policy, e
-  fino ad allora dicono che il documento non è disponibile invece di mostrare una bozza che sembra
-  una policy vera. `termini` non ha un corrispettivo ospitato, quindi porta sezioni segnaposto
+  arrivano da iubenda: con l'id di policy portano al documento ospitato su iubenda.com, e con
+  `IUBENDA_DOCUMENTS_API` accesa, su un piano a pagamento, ne scaricano il testo in fase di build.
+  Senza id dicono che il documento non è disponibile, invece di mostrare una bozza che sembra una
+  policy vera. `termini` non ha un corrispettivo ospitato, quindi porta sezioni segnaposto
   scritte a mano dietro un avviso «bozza, da rivedere legalmente».
 - **Consenso e analytics, spenti finché non li configuri**: CMP iubenda e GTM dietro un gate di
   consenso, con i default di Google Consent Mode v2 negati (§ Configurare consenso e analytics,
@@ -250,11 +251,12 @@ non carica nessun tag e non scrive nessun cookie non essenziale. Per accenderlo:
 4. Verifica su una preview, accettando e rifiutando, con GA4 Realtime e la console aperti: prima del
    consenso a Google non deve arrivare niente, e nessuna richiesta deve essere bloccata dalla CSP.
 
-L'id di policy di una lingua fa passare anche le sue `/privacy` e `/cookie-policy` dalle bozze
-segnaposto ai documenti iubenda ospitati, ed è quello che riceve il banner delle sue pagine; una
-lingua senza il suo id dice che il documento non è disponibile. I documenti vengono scaricati in
-fase di build, quindi una policy modificata su
-iubenda arriva sul sito solo al deploy successivo, e la procedura è in `docs/guides/deploy-ops.md`
+L'id di policy di una lingua è quello che riceve il banner delle sue pagine, e con lui le sue
+`/privacy` e `/cookie-policy` portano al documento ospitato su iubenda.com; una lingua senza il suo
+id dice che il documento non è disponibile. Tutto questo sta nel piano Free. Con un piano che
+comprende l'API dei documenti si imposta anche `IUBENDA_DOCUMENTS_API=true`, e le due pagine portano
+il testo della policy. È scaricato in fase di build, quindi una modifica su iubenda arriva sul sito
+solo al deploy successivo: i due piani e la procedura sono in `docs/guides/deploy-ops.md`
 § Ricostruire le pagine legali dopo una modifica alle policy.
 
 ## Aggiungere un webfont

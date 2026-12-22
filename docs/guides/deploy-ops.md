@@ -425,28 +425,38 @@ rifiuto, e i rifiuti che compaiono solo lì.
 
 ## Ricostruire le pagine legali dopo una modifica alle policy
 
-Le policy di privacy e cookie si scaricano da iubenda **in fase di build**
+`IUBENDA_DOCUMENTS_API` decide da dove si leggono le policy di privacy e cookie. Il banner del
+consenso non ne dipende: riceve l'id di policy in tutti e due i casi.
+
+| Piano iubenda | `IUBENDA_DOCUMENTS_API` | `/privacy` e `/cookie-policy` |
+|---|---|---|
+| Free | spenta, il default | non scaricano niente: dicono che il documento non è disponibile e portano a quello ospitato su iubenda.com |
+| a pagamento, con l'API dei documenti | `true` | portano il testo della policy, scaricato in fase di build |
+
+L'interruttore si crea su Vercel come Config, in produzione e in preview. **Un sito con il piano a
+pagamento lo deve accendere**: lasciato spento, le sue pagine legali passano al link e nessun errore
+lo segnala. Spento, una policy modificata su iubenda si vede subito, perché la pagina la serve
+iubenda; quello che segue vale per l'interruttore acceso.
+
+Le policy si scaricano da iubenda **in fase di build**
 (`src/lib/legal/documents.ts`, pagine prerenderizzate), ognuna con l'id di policy della lingua della
-pagina (`src/lib/legal/policy-id.ts`). Una modifica fatta nel pannello iubenda è
-quindi invisibile al sito vivo finché qualcuno non rideploya, e niente avverte nessuno che i due sono
-andati alla deriva.
+pagina (`src/lib/legal/policy-id.ts`). Una modifica fatta nel pannello iubenda è quindi invisibile al
+sito vivo finché qualcuno non rideploya, e niente avverte nessuno che i due sono andati alla deriva.
 
 - Si pubblica la modifica su iubenda, poi si lancia un deploy di produzione (Actions → Deploy → *Run
   workflow*, senza bisogno di toccare il codice).
-- **[HARD] Configurato significa obbligatorio.** Senza un id di policy per la loro lingua le pagine
-  dichiarano che il documento non è disponibile — è il default del template, e di proposito non è prosa legale
-  segnaposto, che su una pagina viva si legge come una policy vera. Ma una volta che un id C'È, una
-  build di produzione che non riesce a scaricare la policy **fallisce** invece di ricadere sul
-  ripiego: quel ripiego porta un avviso visibile «bozza, non ancora rivista legalmente», e
-  pubblicarlo al posto della policy vera di un cliente per un solo errore di rete passeggero non è
-  una degradazione accettabile. Una build rossa per un iubenda instabile è l'esito economico: si
-  rilancia il deploy. In sviluppo il ripiego resta, così una connessione ballerina non può fermare
-  `astro dev`.
+- **[HARD] Configurato significa obbligatorio**, e configurato vuol dire id e interruttore insieme.
+  Senza un id di policy per la loro lingua le pagine dichiarano che il documento non è disponibile —
+  è il default del template, e di proposito non è prosa legale segnaposto, che su una pagina viva si
+  legge come una policy vera. Con l'id e l'interruttore acceso, invece, una build di produzione che
+  non riesce a scaricare la policy **fallisce**: pubblicare il ripiego al posto della policy vera di
+  un cliente per un solo errore di rete passeggero non è una degradazione accettabile. Una build
+  rossa per un iubenda instabile è l'esito economico: si rilancia il deploy. In sviluppo il ripiego
+  resta, così una connessione ballerina non può fermare `astro dev`.
 - **L'API dei documenti è una funzione a pagamento.** Sul piano gratuito
   `www.iubenda.com/api/privacy-policy/<id>/…/no-markup` risponde `403` con «To access this document
-  via API please upgrade to a higher tier» (verificato il 2026-09-16), quindi con un id di policy
-  impostato la regola qui sopra ferma ogni build di produzione, in locale come su un preview. Su un
-  piano senza API l'id non si imposta e le pagine legali restano il ripiego.
+  via API please upgrade to a higher tier» (verificato il 2026-09-16): con l'interruttore acceso la
+  regola qui sopra ferma ogni build di produzione, in locale come su un preview.
 
 ## Salute e monitoraggio
 
@@ -671,5 +681,6 @@ spedire qualcosa che la strada della release avrebbe preso.
     posto in cui una voce mancante nella CSP si manifesta.
 12. **Intestazioni di sicurezza verificate su una preview**: nessuna violazione CSP su nessun tipo di
     pagina, HSTS presente, `X-Robots-Tag` su `*.vercel.app` e assente sull'host di produzione.
-13. **Chi mantiene la policy iubenda conosce la procedura di ricostruzione** qui sopra: una modifica
+13. **`IUBENDA_DOCUMENTS_API` corrisponde al piano iubenda del cliente** (§ Ricostruire le pagine
+    legali). Se è accesa, chi mantiene la policy conosce la procedura di ricostruzione: una modifica
     lì è invisibile finché non si rideploya, e niente lo segnala.
