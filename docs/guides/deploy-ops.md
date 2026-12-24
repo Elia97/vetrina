@@ -83,6 +83,10 @@ posto è cambiato, le ragioni no, e ognuna vale ancora una riga:
 - **`corepack enable` prima di `setup-node`**: la versione di pnpm viene da
   `package.json#packageManager` e quella di Node da `.nvmrc`. Non fissarle mai nel file del workflow,
   o il repo avrà due fonti di verità.
+- **`engines.node` porta la stessa major di `.nvmrc`, fissata (`26.x`)**: è quella che Vercel usa per
+  le build delle preview, sopra l'impostazione del progetto, e un intervallo aperto la fa salire da
+  sola alla major dopo. Il runtime delle funzioni lo scrive `@astrojs/vercel` dalla versione di Node
+  che costruisce, se la conosce: le tre cose si cambiano insieme.
 - **`environment: production`**, così GitHub registra i deployment e più avanti si possono aggiungere
   revisori obbligatori senza toccare il workflow. Resta nel workflow, come i tre segreti di Vercel:
   l'action li riceve come input in `with:`, e li mette nell'`env` dei soli passi che chiamano
